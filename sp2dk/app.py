@@ -11,6 +11,7 @@ st.markdown("Dashboard Utama: Ringkasan dan navigasi cepat ke fitur-fitur utama 
 st.markdown("---")
 
 # 2. Ambil data & hitung KPI secara real-time
+db.init_db()
 data_mentah = db.ambil_semua_sp2dk() 
 total_aktif, segera_tempo, total_selesai = 0, 0, 0
 
