@@ -8,7 +8,7 @@ def get_base64_image(image_path):
             return base64.b64encode(img_file.read()).decode()
     return ""
 
-def terapkan_desain_web(judul_app="TaxRecon", subjudul_app="SP2DK Tracking & Monitoring (Beta v0.1)", tampilkan_sidebar=True):
+def terapkan_desain_web(judul_app="TaxRecon", subjudul_app="SP2DK Tracking & Monitoring (v1.0.0)", tampilkan_sidebar=True):
     logo_b64 = get_base64_image("assets/logo.png")
     logo_html = f'<img src="data:image/png;base64,{logo_b64}" alt="Logo" style="height: 40px; margin-right: 12px;">' if logo_b64 else "⚖️"
     css_sidebar = """
