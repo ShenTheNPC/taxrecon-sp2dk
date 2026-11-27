@@ -27,7 +27,7 @@ with col1:
     tgl_diterima = st.date_input("Tanggal Diterima Wajib Pajak", datetime.date.today())
 
 with col2:
-    jenis_pajak = st.selectbox("Jenis Pajak", ["PPh Badan", "PPh Orang Pribadi", "PPN", "PPh Pasal 21", "PPh Pasal 23", "PPh Pasal 25", "PPh Pasal 4(2)", "Lainnya"])
+    jenis_pajak = st.multiselect("Jenis Pajak", ["PPh Badan", "PPh Orang Pribadi", "PPN", "PPh Pasal 21", "PPh Pasal 23", "PPh Pasal 25", "PPh Pasal 4(2)", "Lainnya"])
     potensi_pajak = st.number_input("Nilai Potensi Pajak (Rp)", min_value=0, step=1000000)
     kpp_penerbit = st.text_input("KPP Penerbit", placeholder="Contoh: KPP Pratama Jakarta Setiabudi")
 
