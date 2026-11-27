@@ -60,12 +60,13 @@ if st.button("💾 Simpan Data SP2DK", type="primary"):
         folder_klien_name = no_sp2dk.strip().replace("/", "_").replace("\\", "_")
         klien_dir = os.path.join(UPLOAD_DIR, folder_klien_name)
 
+        jenis_pajak_str = ", ".join(jenis_pajak)
         record_sp2dk = {
             "no_sp2dk": no_sp2dk.strip(),
             "tgl_terbit": tgl_terbit,
             "tgl_diterima": tgl_diterima,
             "tgl_jatuh_tempo": tgl_diterima + datetime.timedelta(days=97),
-            "jenis_pajak": jenis_pajak_str = ", ".join(jenis_pajak),
+            "jenis_pajak": jenis_pajak_str,
             "potensi_pajak": potensi_pajak,
             "kpp_penerbit": kpp_penerbit,
             "persentase_kelengkapan": persentase,
