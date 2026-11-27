@@ -1,6 +1,10 @@
 import sqlite3
+import hashlib
 
 DB_NAME = "sp2dk_tracker.db"
+
+def hash_password(password):
+    return hashlib.sha256(str.encode(password)).hexdigest()
 
 def get_connection():
     # check_same_thread=False wajib agar aman diakses antar-halaman Streamlit
@@ -52,6 +56,18 @@ def init_db():
     except sqlite3.OperationalError:
         pass
 
+        c.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL
+        )
+        """)
+    try:
+        c.execute("ALTER TABLE sp2dk ADD COLUMN user_id INTEGER")
+    except sqlite3.OperationalError:
+        pass
+
     conn.commit()
     conn.close()
 
@@ -64,15 +80,15 @@ def cek_duplikat(no_sp2dk):
     conn.close()
     return data is not None
 
-def simpan_sp2dk(data):
+def simpan_sp2dk(user_id, data):
     conn = get_connection()
     c = conn.cursor()
     c.execute("""
         INSERT INTO sp2dk (
-            no_sp2dk, tgl_terbit, tgl_diterima, tgl_jatuh_tempo, jenis_pajak, potensi_pajak, kpp_penerbit, persentase_kelengkapan, status_berkas, tahap_proses, hasil_diskusi, folder_klien, catatan_pembahasan, nama_klien
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            user_id, no_sp2dk, tgl_terbit, tgl_diterima, tgl_jatuh_tempo, jenis_pajak, potensi_pajak, kpp_penerbit, persentase_kelengkapan, status_berkas, tahap_proses, hasil_diskusi, folder_klien, catatan_pembahasan, nama_klien
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     """, (
-        data["no_sp2dk"], str(data["tgl_terbit"]), str(data["tgl_diterima"]), str(data["tgl_jatuh_tempo"]), data["jenis_pajak"], data["potensi_pajak"], data["kpp_penerbit"], data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"], data["hasil_diskusi"], data["folder_klien"], data["catatan_pembahasan"], data["nama_klien"]
+        user_id, data["no_sp2dk"], str(data["tgl_terbit"]), str(data["tgl_diterima"]), str(data["tgl_jatuh_tempo"]), data["jenis_pajak"], data["potensi_pajak"], data["kpp_penerbit"], data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"], data["hasil_diskusi"], data["folder_klien"], data["catatan_pembahasan"], data["nama_klien"]
     ))
     conn.commit()
     conn.close()
@@ -96,11 +112,11 @@ def timpa_sp2dk(data):
     conn.commit()
     conn.close()
 
-def ambil_semua_sp2dk():
+def ambil_semua_sp2dk(user_id):
     conn = get_connection()
     conn.row_factory = sqlite3.Row  
     c = conn.cursor()
-    c.execute("SELECT * FROM sp2dk ORDER BY tgl_jatuh_tempo ASC")
+    c.execute("SELECT * FROM sp2dk WHERE user_id = ? ORDER BY tgl_jatuh_tempo ASC", (user_id,))
     rows = [dict(row) for row in c.fetchall()]
     conn.close()
     return rows
@@ -165,3 +181,23 @@ def ambil_histori_diskusi(no_sp2dk):
     rows = [dict(row) for row in cursor.fetchall()]
     conn.close()
     return rows
+
+def register_user(username, password):
+    conn = sqlite3.connect("sp2dk_tracker.db")
+    c = conn.cursor()
+    try:
+        c.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", (username, hash_password(password)))
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False  # Username sudah terpakai
+    finally:
+        conn.close()
+
+def login_user(username, password):
+    conn = sqlite3.connect("sp2dk_tracker.db")
+    c = conn.cursor()
+    c.execute("SELECT id, username FROM users WHERE username = ? AND password_hash = ?", (username, hash_password(password)))
+    user = c.fetchone()
+    conn.close()
+    return user  # Mengembalikan (id, username) jika cocok
