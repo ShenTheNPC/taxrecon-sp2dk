@@ -65,7 +65,7 @@ if st.button("💾 Simpan Data SP2DK", type="primary"):
             "tgl_terbit": tgl_terbit,
             "tgl_diterima": tgl_diterima,
             "tgl_jatuh_tempo": tgl_diterima + datetime.timedelta(days=97),
-            "jenis_pajak": jenis_pajak,
+            "jenis_pajak": jenis_pajak_str = ", ".join(jenis_pajak),
             "potensi_pajak": potensi_pajak,
             "kpp_penerbit": kpp_penerbit,
             "persentase_kelengkapan": persentase,
