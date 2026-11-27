@@ -5,6 +5,11 @@ import database as db
 from ui_style import terapkan_desain_web, tampilkan_header_web
 
 db.init_db()
+
+if not st.session_state.get("user_id"):
+    st.warning("🔒 Silakan login terlebih dahulu melalui halaman utama.")
+    st.stop()
+
 st.set_page_config(page_title="Detail & Progres SP2DK", page_icon="🔍", layout="wide")
 terapkan_desain_web()
 tampilkan_header_web("🔍 Detail & Progres SP2DK", "Detail informasi SP2DK dan progres pembahasan")

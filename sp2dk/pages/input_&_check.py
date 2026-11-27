@@ -7,6 +7,11 @@ from ui_style import terapkan_desain_web, tampilkan_header_web
 
 
 db.init_db()
+
+if not st.session_state.get("user_id"):
+    st.warning("🔒 Silakan login terlebih dahulu melalui halaman utama.")
+    st.stop()
+
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -99,7 +104,7 @@ if st.button("💾 Simpan Data SP2DK", type="primary"):
                     with open(os.path.join(klien_dir, file_obj.name), "wb") as f:
                         f.write(file_obj.getbuffer())
             
-            db.simpan_sp2dk(record_sp2dk)
+            db.simpan_sp2dk(st.session_state["user_id"], record_sp2dk)
             st.success(f"✅ Data `{no_sp2dk}` berhasil disimpan permanen ke database!")
 
 

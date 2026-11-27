@@ -7,11 +7,15 @@ from ui_style import terapkan_desain_web, tampilkan_header_web
 
 db.init_db()
 
+if not st.session_state.get("user_id"):
+    st.warning("🔒 Silakan login terlebih dahulu melalui halaman utama.")
+    st.stop()
+
 st.set_page_config(page_title="Timeline Tracking SP2DK", page_icon="⏳", layout="wide")
 terapkan_desain_web()
 tampilkan_header_web("⏳ Monitoring & Timeline SP2DK", "Lacak dan kelola timeline kasus SP2DK")
 
-daftar_sp2dk = db.ambil_semua_sp2dk()
+daftar_sp2dk = db.ambil_semua_sp2dk(st.session_state["user_id"])
 cari_klien = st.text_input("🔍 Cari Nomor SP2DK atau Nama Klien", placeholder="Masukkan nomor SP2DK atau nama klien")
 
 if cari_klien:
