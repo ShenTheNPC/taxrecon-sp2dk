@@ -1,13 +1,13 @@
 import hashlib
 import pandas as pd
 import streamlit as st
-import libsql_experimental as libsql
+import libsql_client
 
 def get_connection():
-    url = st.secrets["TURSO_DATABASE_URL"]
+   url = st.secrets["TURSO_DATABASE_URL"].replace("libsql://", "https://")
     auth_token = st.secrets["TURSO_AUTH_TOKEN"]
+    return libsql_client.create_client_sync(url=url, auth_token=auth_token)
     
-    # Menghubungkan langsung ke server cloud Turso
     conn = libsql.connect(database=url, auth_token=auth_token)
     return conn
 
