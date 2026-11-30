@@ -1,14 +1,31 @@
-import sqlite3
 import hashlib
+import pandas as pd
+import streamlit as st
+import libsql_experimental as libsql
+
+def get_connection():
+    url = st.secrets["TURSO_DATABASE_URL"]
+    auth_token = st.secrets["TURSO_AUTH_TOKEN"]
+    
+    # Menghubungkan langsung ke server cloud Turso
+    conn = libsql.connect(database=url, auth_token=auth_token)
+    return conn
 
 DB_NAME = "sp2dk_tracker.db"
 
 def hash_password(password):
     return hashlib.sha256(str.encode(password)).hexdigest()
+    
+def fetch_all_dict(cursor):
+    columns = [col[0] for col in cursor.description]
+    return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
-def get_connection():
-    # check_same_thread=False wajib agar aman diakses antar-halaman Streamlit
-    return sqlite3.connect(DB_NAME, check_same_thread=False)
+def fetch_one_dict(cursor):
+    row = cursor.fetchone()
+    if not row:
+        return None
+    columns = [col[0] for col in cursor.description]
+    return dict(zip(columns, row))
 
 def init_db():
     conn = get_connection()
@@ -33,12 +50,12 @@ def init_db():
 
     try:
         c.execute("ALTER TABLE sp2dk ADD COLUMN catatan_pembahasan TEXT DEFAULT ''")
-    except sqlite3.OperationalError:
+    except Exception:
         pass
 
     try:
         c.execute("ALTER TABLE sp2dk ADD COLUMN nama_klien TEXT DEFAULT ''")
-    except sqlite3.OperationalError:
+   except Exception:
         pass  
 
     try:
@@ -53,7 +70,7 @@ def init_db():
                     """)
         c.execute("ALTER TABLE histori_diskusi ADD COLUMN nama_file TEXT")
         c.execute("ALTER TABLE histori_diskusi ADD COLUMN file_data BLOB")
-    except sqlite3.OperationalError:
+   except Exception:
         pass
 
         c.execute("""
@@ -65,7 +82,7 @@ def init_db():
         """)
     try:
         c.execute("ALTER TABLE sp2dk ADD COLUMN user_id INTEGER")
-    except sqlite3.OperationalError:
+    except Exception:
         pass
 
     conn.commit()
@@ -114,21 +131,19 @@ def timpa_sp2dk(data):
 
 def ambil_semua_sp2dk(user_id):
     conn = get_connection()
-    conn.row_factory = sqlite3.Row  
     c = conn.cursor()
     c.execute("SELECT * FROM sp2dk WHERE user_id = ? ORDER BY tgl_jatuh_tempo ASC", (user_id,))
-    rows = [dict(row) for row in c.fetchall()]
+    hasil = fetch_all_dict(c)
     conn.close()
-    return rows
+    return hasil
 
 def ambil_detail_sp2dk(no_sp2dk):
     conn = get_connection()
-    conn.row_factory = sqlite3.Row
     c = conn.cursor()
     c.execute("SELECT * FROM sp2dk WHERE no_sp2dk = ?", (no_sp2dk,))
-    row = c.fetchone()
+    hasil = fetch_one_dict(c)
     conn.close()
-    return dict(row) if row else None
+    return hasil
 
 def update_progres_sp2dk(no_sp2dk, hasil_diskusi, catatan_pembahasan):
     conn = get_connection()
@@ -171,33 +186,38 @@ def tambah_histori_diskusi(no_sp2dk, tanggal_diskusi, catatan, tindak_lanjut, na
 
 def ambil_histori_diskusi(no_sp2dk):
     conn = get_connection()
-    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute("""
         SELECT * FROM histori_diskusi 
         WHERE no_sp2dk = ? 
         ORDER BY tanggal_diskusi DESC, id DESC
     """, (no_sp2dk,))
-    rows = [dict(row) for row in cursor.fetchall()]
+    hasil = fetch_all_dict(c)
     conn.close()
-    return rows
+    return hasil
 
 def register_user(username, password):
-    conn = sqlite3.connect("sp2dk_tracker.db")
+    conn = get_connection()
     c = conn.cursor()
     try:
-        c.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", (username, hash_password(password)))
+        c.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username, hash_password(password))
+        )
         conn.commit()
         return True
-    except sqlite3.IntegrityError:
-        return False  # Username sudah terpakai
+    except Exception:
+        return False
     finally:
         conn.close()
 
 def login_user(username, password):
-    conn = sqlite3.connect("sp2dk_tracker.db")
+    conn = get_connection()
     c = conn.cursor()
-    c.execute("SELECT id, username FROM users WHERE username = ? AND password_hash = ?", (username, hash_password(password)))
+    c.execute(
+        "SELECT id FROM users WHERE username = ? AND password_hash = ?",
+        (username, hash_password(password))
+    )
     user = c.fetchone()
     conn.close()
-    return user  # Mengembalikan (id, username) jika cocok
+    return user[0] if user else None
