@@ -38,7 +38,6 @@ def init_db():
             tgl_diterima TEXT,
             tgl_jatuh_tempo TEXT,
             jenis_pajak TEXT,
-            potensi_pajak INTEGER,
             kpp_penerbit TEXT,
             persentase_kelengkapan INTEGER,
             status_berkas TEXT,
@@ -102,10 +101,10 @@ def simpan_sp2dk(user_id, data):
     c = conn.cursor()
     c.execute("""
         INSERT INTO sp2dk (
-            user_id, no_sp2dk, tgl_terbit, tgl_diterima, tgl_jatuh_tempo, jenis_pajak, potensi_pajak, kpp_penerbit, persentase_kelengkapan, status_berkas, tahap_proses, hasil_diskusi, folder_klien, catatan_pembahasan, nama_klien
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            user_id, no_sp2dk, tgl_terbit, tgl_diterima, tgl_jatuh_tempo, jenis_pajak, kpp_penerbit, persentase_kelengkapan, status_berkas, tahap_proses, hasil_diskusi, folder_klien, catatan_pembahasan, nama_klien
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     """, (
-        user_id, data["no_sp2dk"], str(data["tgl_terbit"]), str(data["tgl_diterima"]), str(data["tgl_jatuh_tempo"]), data["jenis_pajak"], data["potensi_pajak"], data["kpp_penerbit"], data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"], data["hasil_diskusi"], data["folder_klien"], data["catatan_pembahasan"], data["nama_klien"]
+        user_id, data["no_sp2dk"], str(data["tgl_terbit"]), str(data["tgl_diterima"]), str(data["tgl_jatuh_tempo"]), data["jenis_pajak"], data["kpp_penerbit"], data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"], data["hasil_diskusi"], data["folder_klien"], data["catatan_pembahasan"], data["nama_klien"]
     ))
     conn.commit()
     conn.close()
@@ -116,13 +115,13 @@ def timpa_sp2dk(data):
     c.execute("""
         UPDATE sp2dk SET
             tgl_terbit = ?, tgl_diterima = ?, tgl_jatuh_tempo = ?,
-            jenis_pajak = ?, potensi_pajak = ?, kpp_penerbit = ?,
+            jenis_pajak = ?, kpp_penerbit = ?,
             persentase_kelengkapan = ?, status_berkas = ?,
             tahap_proses = ?, hasil_diskusi = ?, folder_klien = ?, catatan_pembahasan = ?, nama_klien = ?
         WHERE no_sp2dk = ?
     """, (
         str(data["tgl_terbit"]), str(data["tgl_diterima"]), str(data["tgl_jatuh_tempo"]),
-        data["jenis_pajak"], data["potensi_pajak"], data["kpp_penerbit"],
+        data["jenis_pajak"], data["kpp_penerbit"],
         data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"],
         data["hasil_diskusi"], data["folder_klien"], data["no_sp2dk"]
     ))
