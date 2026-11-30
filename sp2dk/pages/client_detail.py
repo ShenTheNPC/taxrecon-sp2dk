@@ -49,7 +49,6 @@ with col_info:
     st.subheader("📋 Informasi Surat")
     st.write(f"**KPP Penerbit:** {data['kpp_penerbit']}")
     st.write(f"**Jenis Pajak:** {data['jenis_pajak']}")
-    st.write(f"**Potensi Pajak:** Rp {data['potensi_pajak']:,.0f}")
     st.write(f"**Tanggal Terbit:** {data['tgl_terbit']}")
     st.write(f"**Tanggal Diterima:** {data['tgl_diterima']}")
     st.write(f"**Jatuh Tempo:** {data['tgl_jatuh_tempo']}")

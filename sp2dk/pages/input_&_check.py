@@ -24,12 +24,11 @@ with col1:
     no_sp2dk = st.text_input("Nomor SP2DK *", placeholder="Masukkan Nomor SP2DK (Contoh: 123/SP2DK/2024)")
     nama_klien = st.text_input("Nama Klien", placeholder="Nama Wajib Pajak/Klien")
     tgl_terbit = st.date_input("Tanggal Terbit SP2DK", datetime.date.today())
-    tgl_diterima = st.date_input("Tanggal Diterima Wajib Pajak", datetime.date.today())
 
 with col2:
     jenis_pajak = st.multiselect("Jenis Pajak", ["PPh Badan", "PPh Orang Pribadi", "PPN", "PPh Pasal 21", "PPh Pasal 23", "PPh Pasal 25", "PPh Pasal 4(2)", "Lainnya"])
-    potensi_pajak = st.number_input("Nilai Potensi Pajak (Rp)", min_value=0, step=1000000)
     kpp_penerbit = st.text_input("KPP Penerbit", placeholder="Contoh: KPP Pratama Jakarta Setiabudi")
+    tgl_diterima = st.date_input("Tanggal Diterima Wajib Pajak", datetime.date.today())
 
 st.divider()
 st.subheader("📂 Upload Dokumen Wajib")
@@ -67,7 +66,6 @@ if st.button("💾 Simpan Data SP2DK", type="primary"):
             "tgl_diterima": tgl_diterima,
             "tgl_jatuh_tempo": tgl_diterima + datetime.timedelta(days=97),
             "jenis_pajak": jenis_pajak_str,
-            "potensi_pajak": potensi_pajak,
             "kpp_penerbit": kpp_penerbit,
             "persentase_kelengkapan": persentase,
             "status_berkas": status_berkas,

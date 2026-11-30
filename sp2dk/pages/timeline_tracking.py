@@ -60,7 +60,7 @@ def tampilkan_daftar_kartu(daftar_data):
                 nama = row.get("nama_klien") or "Klien Tanpa Nama"
                 st.subheader(f"🏢 {nama}")
                 st.caption(f"No. SP2DK: **{row['no_sp2dk']}** | KPP: {row['kpp_penerbit']}")
-                st.write(f"Jenis Pajak: **{row['jenis_pajak']}** — Potensi: Rp {row['potensi_pajak']:,.0f}")
+                st.write(f"Jenis Pajak: **{row.get('jenis_pajak', 'N/A')}**")
 
             with col2:
                tgl_jatuh_tempo = row.get("tgl_jatuh_tempo")
