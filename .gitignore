@@ -1,0 +1,13 @@
+# Database lokal (agar data uji coba tidak ikut naik ke GitHub)
+*.db
+*.sqlite
+*.sqlite3
+
+# Rahasia & konfigurasi lokal Streamlit (URL database, API Key, Password)
+.streamlit/secrets.toml
+
+# Cache & environment Python
+__pycache__/
+*.pyc
+venv/
+.envgit
