@@ -157,7 +157,7 @@ def tambah_histori_diskusi(no_sp2dk, tgl_diskusi, catatan_diskusi, tindak_lanjut
     client.execute("""
         INSERT INTO histori_diskusi (no_sp2dk, tgl_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
         VALUES (?, ?, ?, ?, ?, ?)
-    """, [no_sp2dk, tgl_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data])
+    """, [no_sp2dk, str(tgl_diskusi), catatan_diskusi, tindak_lanjut, nama_file, file_data])
     client.close()
 
 def ambil_histori_diskusi(no_sp2dk):
@@ -165,7 +165,7 @@ def ambil_histori_diskusi(no_sp2dk):
     rs = client.execute("""
         SELECT * FROM histori_diskusi 
         WHERE no_sp2dk = ? 
-        ORDER BY tanggal_diskusi DESC, id DESC
+        ORDER BY tgl_diskusi DESC, id DESC
     """, [no_sp2dk])
     rows = _rows_to_dicts(rs)
     client.close()
