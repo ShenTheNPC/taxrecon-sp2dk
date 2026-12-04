@@ -1,9 +1,0 @@
-[theme]
-primaryColor = "#1E3A8A"             # Biru navy untuk tombol utama & indikator aktif
-backgroundColor = "#F8FAFC"          # Abu-abu sangat terang (lembut di mata)
-secondaryBackgroundColor = "#E2E8F0" # Warna sidebar & kotak input
-textColor = "#0F172A"                # Hitam kebiruan untuk teks agar kontras & tajam
-font = "sans serif"                  # Pilihan: "sans serif", "serif", atau "monospace"
-
-[client]
-showSidebarNavigation = false
