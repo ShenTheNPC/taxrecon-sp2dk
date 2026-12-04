@@ -154,11 +154,15 @@ def tandai_selesai(no_sp2dk):
 
 def tambah_histori_diskusi(no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data):
     client = get_connection()
-    client.execute("""
-        INSERT INTO histori_diskusi (no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, [no_sp2dk, str(tanggal_diskusi), catatan_diskusi, tindak_lanjut, nama_file, file_data])
-    client.close()
+    try:
+        client.execute("""
+                INSERT INTO histori_diskusi (no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, [no_sp2dk, str(tanggal_diskusi), catatan_diskusi, tindak_lanjut, nama_file, file_data])
+    except Exception as e:
+        print(f"Error occurred while adding discussion history: {e}")
+    finally:
+        client.close()
 
 def ambil_histori_diskusi(no_sp2dk):
     client = get_connection()
