@@ -165,7 +165,7 @@ def ambil_histori_diskusi(no_sp2dk):
     rs = client.execute("""
         SELECT * FROM histori_diskusi 
         WHERE no_sp2dk = ? 
-        ORDER BY tgl_diskusi DESC, id DESC
+        ORDER BY tanggal_diskusi DESC, id DESC
     """, [no_sp2dk])
     rows = _rows_to_dicts(rs)
     client.close()
