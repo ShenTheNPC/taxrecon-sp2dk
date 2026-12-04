@@ -155,7 +155,7 @@ def tandai_selesai(no_sp2dk):
 def tambah_histori_diskusi(no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data):
     client = get_connection()
     client.execute("""
-        INSERT INTO histori_diskusi (no_sp2dk, tgl_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
+        INSERT INTO histori_diskusi (no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
         VALUES (?, ?, ?, ?, ?, ?)
     """, [no_sp2dk, str(tanggal_diskusi), catatan_diskusi, tindak_lanjut, nama_file, file_data])
     client.close()

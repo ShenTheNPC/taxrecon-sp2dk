@@ -82,7 +82,7 @@ st.subheader("Histori Diskusi & Catatan Pembahasan dengan AR")
 with st.form("form_histori_ar", clear_on_submit=True):
     col_tgl, col_next = st.columns([1, 2])
     with col_tgl:
-        tgl_diskusi = st.date_input("Tanggal Diskusi")
+        tanggal_diskusi = st.date_input("Tanggal Diskusi")
     with col_next:
         tindak_lanjut = st.text_input("Tindak Lanjut / Next Action", placeholder="Contoh: Kirim rekap PPN Masa Jan-Mar sebelum Jumat")
     
@@ -94,7 +94,7 @@ with st.form("form_histori_ar", clear_on_submit=True):
             nama_file = dokumen.name if dokumen else None
             file_data = dokumen.read() if dokumen else None
 
-            db.tambah_histori_diskusi(no_sp2dk, tgl_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
+            db.tambah_histori_diskusi(no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
             st.success("Catatan diskusi berhasil disimpan!")
             st.rerun()
         else:
