@@ -3,9 +3,6 @@
 *.sqlite
 *.sqlite3
 
-# Rahasia & konfigurasi lokal Streamlit (URL database, API Key, Password)
-.streamlit/secrets.toml
-
 # Cache & environment Python
 __pycache__/
 *.pyc
@@ -19,3 +16,4 @@ uploads/SP2DK_141_KPP.900_2026/4_Surat_Kuasa_Khusus.pdf
 uploads/113_SP2DK/1_Surat_Tanggapan_SP2DK.pdf
 uploads/123_SP2DK/1_Surat_Tanggapan_SP2DK.pdf
 uploads/123_SP2DK/4_Surat_Kuasa_Khusus.pdf
+.streamlit/secret.toml
