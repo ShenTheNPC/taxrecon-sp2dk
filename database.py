@@ -1,192 +1,208 @@
-import streamlit as st
-import libsql_client
 import hashlib
+import mimetypes
+from datetime import datetime
+import streamlit as st
+from supabase import create_client, Client
+
+BUCKET_NAME = "doksli-sp2dk"
+
 
 def hash_password(password):
     return hashlib.sha256(str.encode(password)).hexdigest()
 
-def get_connection():
-    url = st.secrets["TURSO_DATABASE_URL"].replace("libsql://", "https://")
-    auth_token = st.secrets["TURSO_AUTH_TOKEN"]
-    return libsql_client.create_client_sync(url=url, auth_token=auth_token)
 
-def _rows_to_dicts(rs):
-    if not rs.rows:
-        return []
-    return [dict(zip(rs.columns, row)) for row in rs.rows]
+@st.cache_resource
+def get_supabase() -> Client:
+    return create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
+
 
 def init_db():
-    client = get_connection()
-    
-    client.execute("""
-        CREATE TABLE IF NOT EXISTS sp2dk (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            no_sp2dk TEXT UNIQUE,
-            tgl_terbit TEXT,
-            tgl_diterima TEXT,
-            tgl_jatuh_tempo TEXT,
-            jenis_pajak TEXT,
-            kpp_penerbit TEXT,
-            persentase_kelengkapan INTEGER,
-            status_berkas TEXT,
-            tahap_proses TEXT,
-            hasil_diskusi TEXT,
-            folder_klien TEXT,
-            catatan_pembahasan TEXT DEFAULT '',
-            nama_klien TEXT DEFAULT '',
-            user_id INTEGER
-        )
-    """)
+    # Tabel sudah dibuat langsung di PostgreSQL Supabase,
+    # fungsi ini dipertahankan agar panggilan db.init_db() di app.py tidak error.
+    pass
 
-    client.execute("""
-        CREATE TABLE IF NOT EXISTS histori_diskusi (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            no_sp2dk TEXT,
-            tanggal_diskusi TEXT,
-            catatan TEXT,
-            tindak_lanjut TEXT,
-            nama_file TEXT,
-            file_data BLOB
-        )
-    """)
-
-    client.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL
-        )
-    """)
-
-    kolom_tambahan = [
-        "ALTER TABLE sp2dk ADD COLUMN catatan_pembahasan TEXT DEFAULT ''",
-        "ALTER TABLE sp2dk ADD COLUMN nama_klien TEXT DEFAULT ''",
-        "ALTER TABLE sp2dk ADD COLUMN user_id INTEGER",
-        "ALTER TABLE histori_diskusi ADD COLUMN nama_file TEXT",
-        "ALTER TABLE histori_diskusi ADD COLUMN file_data BLOB"
-    ]
-    for sql in kolom_tambahan:
-        try:
-            client.execute(sql)
-        except Exception:
-            pass
-
-    client.close()
 
 def cek_duplikat(no_sp2dk):
-    client = get_connection()
-    rs = client.execute("SELECT id FROM sp2dk WHERE no_sp2dk = ?", [no_sp2dk])
-    client.close()
-    return len(rs.rows) > 0
+    res = (
+        get_supabase()
+        .table("sp2dk")
+        .select("id")
+        .eq("no_sp2dk", no_sp2dk)
+        .execute()
+    )
+    return len(res.data) > 0
+
 
 def simpan_sp2dk(user_id, data):
-    client = get_connection()
-    client.execute("""
-        INSERT INTO sp2dk (
-            user_id, no_sp2dk, tgl_terbit, tgl_diterima, tgl_jatuh_tempo, 
-            jenis_pajak, kpp_penerbit, persentase_kelengkapan, status_berkas, 
-            tahap_proses, hasil_diskusi, folder_klien, catatan_pembahasan, nama_klien
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, [
-        user_id, data["no_sp2dk"], str(data["tgl_terbit"]), str(data["tgl_diterima"]), 
-        str(data["tgl_jatuh_tempo"]), data["jenis_pajak"], data["kpp_penerbit"], 
-        data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"], 
-        data["hasil_diskusi"], data["folder_klien"], data["catatan_pembahasan"], data["nama_klien"]
-    ])
-    client.close()
+    payload = {
+        "user_id": user_id,
+        "no_sp2dk": data["no_sp2dk"],
+        "tgl_terbit": str(data["tgl_terbit"]),
+        "tgl_diterima": str(data["tgl_diterima"]),
+        "tgl_jatuh_tempo": str(data["tgl_jatuh_tempo"]),
+        "jenis_pajak": data["jenis_pajak"],
+        "kpp_penerbit": data["kpp_penerbit"],
+        "persentase_kelengkapan": data["persentase_kelengkapan"],
+        "status_berkas": data["status_berkas"],
+        "tahap_proses": data["tahap_proses"],
+        "hasil_diskusi": data["hasil_diskusi"],
+        "folder_klien": data["folder_klien"],
+        "catatan_pembahasan": data.get("catatan_pembahasan", ""),
+        "nama_klien": data.get("nama_klien", ""),
+    }
+    get_supabase().table("sp2dk").insert(payload).execute()
+
 
 def timpa_sp2dk(data):
-    client = get_connection()
-    client.execute("""
-        UPDATE sp2dk SET
-            tgl_terbit = ?, tgl_diterima = ?, tgl_jatuh_tempo = ?,
-            jenis_pajak = ?, kpp_penerbit = ?,
-            persentase_kelengkapan = ?, status_berkas = ?,
-            tahap_proses = ?, hasil_diskusi = ?, folder_klien = ?, 
-            catatan_pembahasan = ?, nama_klien = ?
-        WHERE no_sp2dk = ?
-    """, [
-        str(data["tgl_terbit"]), str(data["tgl_diterima"]), str(data["tgl_jatuh_tempo"]),
-        data["jenis_pajak"], data["kpp_penerbit"],
-        data["persentase_kelengkapan"], data["status_berkas"], data["tahap_proses"],
-        data["hasil_diskusi"], data["folder_klien"], 
-        data.get("catatan_pembahasan", ""), data.get("nama_klien", ""), 
-        data["no_sp2dk"]
-    ])
-    client.close()
+    payload = {
+        "tgl_terbit": str(data["tgl_terbit"]),
+        "tgl_diterima": str(data["tgl_diterima"]),
+        "tgl_jatuh_tempo": str(data["tgl_jatuh_tempo"]),
+        "jenis_pajak": data["jenis_pajak"],
+        "kpp_penerbit": data["kpp_penerbit"],
+        "persentase_kelengkapan": data["persentase_kelengkapan"],
+        "status_berkas": data["status_berkas"],
+        "tahap_proses": data["tahap_proses"],
+        "hasil_diskusi": data["hasil_diskusi"],
+        "folder_klien": data["folder_klien"],
+        "catatan_pembahasan": data.get("catatan_pembahasan", ""),
+        "nama_klien": data.get("nama_klien", ""),
+    }
+    get_supabase().table("sp2dk").update(payload).eq("no_sp2dk", data["no_sp2dk"]).execute()
+
 
 def ambil_semua_sp2dk(user_id):
-    client = get_connection()
-    rs = client.execute("SELECT * FROM sp2dk WHERE user_id = ? ORDER BY tgl_jatuh_tempo ASC", [user_id])
-    rows = _rows_to_dicts(rs)
-    client.close()
-    return rows
+    res = (
+        get_supabase()
+        .table("sp2dk")
+        .select("*")
+        .eq("user_id", user_id)
+        .order("tgl_jatuh_tempo", desc=False)
+        .execute()
+    )
+    return res.data
+
 
 def ambil_detail_sp2dk(no_sp2dk):
-    client = get_connection()
-    rs = client.execute("SELECT * FROM sp2dk WHERE no_sp2dk = ?", [no_sp2dk])
-    rows = _rows_to_dicts(rs)
-    client.close()
-    return rows[0] if rows else None
+    res = (
+        get_supabase()
+        .table("sp2dk")
+        .select("*")
+        .eq("no_sp2dk", no_sp2dk)
+        .execute()
+    )
+    return res.data[0] if res.data else None
+
 
 def update_progres_sp2dk(no_sp2dk, hasil_diskusi, catatan_pembahasan):
-    client = get_connection()
-    client.execute("""
-        UPDATE sp2dk 
-        SET hasil_diskusi = ?, catatan_pembahasan = ?
-        WHERE no_sp2dk = ?
-    """, [hasil_diskusi, catatan_pembahasan, no_sp2dk])
-    client.close()
+    (
+        get_supabase()
+        .table("sp2dk")
+        .update({
+            "hasil_diskusi": hasil_diskusi,
+            "catatan_pembahasan": catatan_pembahasan,
+        })
+        .eq("no_sp2dk", no_sp2dk)
+        .execute()
+    )
+
 
 def hapus_sp2dk(no_sp2dk):
-    client = get_connection()
-    client.execute("DELETE FROM sp2dk WHERE no_sp2dk = ?", [no_sp2dk])
-    client.close()
+    supabase = get_supabase()
+    # 1. Hapus dulu file fisik di Private Bucket agar tidak menumpuk
+    hist = (
+        supabase.table("histori_diskusi")
+        .select("file_path")
+        .eq("no_sp2dk", no_sp2dk)
+        .execute()
+    )
+    paths = [row["file_path"] for row in hist.data if row.get("file_path")]
+    if paths:
+        supabase.storage.from_(BUCKET_NAME).remove(paths)
+
+    # 2. Hapus data SP2DK (baris histori_diskusi otomatis terhapus via ON DELETE CASCADE)
+    supabase.table("sp2dk").delete().eq("no_sp2dk", no_sp2dk).execute()
+
 
 def tandai_selesai(no_sp2dk):
-    client = get_connection()
-    client.execute("""
-        UPDATE sp2dk 
-        SET status_berkas = 'Selesai', hasil_diskusi = 'Selesai / SP2DK Ditutup'
-        WHERE no_sp2dk = ?
-    """, [no_sp2dk])
-    client.close()
+    (
+        get_supabase()
+        .table("sp2dk")
+        .update({
+            "status_berkas": "Selesai",
+            "hasil_diskusi": "Selesai / SP2DK Ditutup",
+        })
+        .eq("no_sp2dk", no_sp2dk)
+        .execute()
+    )
 
-def tambah_histori_diskusi(no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data):
-    client = get_connection()
-    try:
-        client.execute("""
-                INSERT INTO histori_diskusi (no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, [no_sp2dk, str(tanggal_diskusi), catatan_diskusi, tindak_lanjut, nama_file, file_data])
-    except Exception as e:
-        print(f"Error occurred while adding discussion history: {e}")
-    finally:
-        client.close()
+
+def tambah_histori_diskusi(
+    no_sp2dk, tanggal_diskusi, catatan, tindak_lanjut, nama_file=None, file_data=None, user_id="umum"
+):
+    supabase = get_supabase()
+    file_path = None
+
+    if nama_file and file_data:
+        safe_sp2dk = str(no_sp2dk).replace("/", "_")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        file_path = f"user_{user_id}/{safe_sp2dk}/{timestamp}_{nama_file}"
+        mime_type = mimetypes.guess_type(nama_file)[0] or "application/octet-stream"
+
+        supabase.storage.from_(BUCKET_NAME).upload(
+            path=file_path,
+            file=file_data,
+            file_options={"content-type": mime_type},
+        )
+
+    supabase.table("histori_diskusi").insert({
+        "no_sp2dk": no_sp2dk,
+        "tanggal_diskusi": str(tanggal_diskusi),
+        "catatan": catatan,
+        "tindak_lanjut": tindak_lanjut,
+        "nama_file": nama_file,
+        "file_path": file_path,
+    }).execute()
+
 
 def ambil_histori_diskusi(no_sp2dk):
-    client = get_connection()
-    rs = client.execute("""
-        SELECT * FROM histori_diskusi 
-        WHERE no_sp2dk = ? 
-        ORDER BY tanggal_diskusi DESC, id DESC
-    """, [no_sp2dk])
-    rows = _rows_to_dicts(rs)
-    client.close()
-    return rows
+    res = (
+        get_supabase()
+        .table("histori_diskusi")
+        .select("*")
+        .eq("no_sp2dk", no_sp2dk)
+        .order("tanggal_diskusi", desc=True)
+        .order("id", desc=True)
+        .execute()
+    )
+    return res.data
+
+
+def unduh_file_histori(file_path):
+    return get_supabase().storage.from_(BUCKET_NAME).download(file_path)
+
 
 def register_user(username, password):
-    client = get_connection()
-    try:
-        client.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", [username, hash_password(password)])
-        return True
-    except Exception:
+    supabase = get_supabase()
+    cek = supabase.table("users").select("id").eq("username", username).execute()
+    if cek.data:
         return False
-    finally:
-        client.close()
+    supabase.table("users").insert({
+        "username": username,
+        "password_hash": hash_password(password),
+    }).execute()
+    return True
+
 
 def login_user(username, password):
-    client = get_connection()
-    rs = client.execute("SELECT id, username FROM users WHERE username = ? AND password_hash = ?", [username, hash_password(password)])
-    client.close()
-    return tuple(rs.rows[0]) if rs.rows else None
+    res = (
+        get_supabase()
+        .table("users")
+        .select("id, username")
+        .eq("username", username)
+        .eq("password_hash", hash_password(password))
+        .execute()
+    )
+    if res.data:
+        return (res.data[0]["id"], res.data[0]["username"])
+    return None

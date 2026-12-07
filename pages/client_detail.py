@@ -94,9 +94,10 @@ with st.form("form_histori_ar", clear_on_submit=True):
             nama_file = dokumen.name if dokumen else None
             file_data = dokumen.read() if dokumen else None
 
-            db.tambah_histori_diskusi(no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, nama_file, file_data)
-            st.success("Catatan diskusi berhasil disimpan!")
-            st.rerun()
+            db.tambah_histori_diskusi(
+            no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut,
+            nama_file, file_data, user_id=st.session_state.get("user_id", "umum")
+            )
         else:
             st.warning("Hasil diskusi gagal disimpan.")
 
@@ -109,16 +110,16 @@ if riwayat:
             st.write(item['catatan'])
             if item['tindak_lanjut']:
                 st.info(f"**Next Action:** {item['tindak_lanjut']}")
-        if item.get('file_data') and item.get('nama_file'):
-            nama_file = item['nama_file']
+        if item.get("file_path") and item.get("nama_file"):
+            nama_file = item["nama_file"]
+            file_bytes = db.unduh_file_histori(item["file_path"])
             if nama_file.lower().endswith((".png", ".jpg", ".jpeg")):
-                st.image(item['file_data'], caption=f"📷 {nama_file}", width=350)
+                st.image(file_bytes, caption=f"📷 {nama_file}", width=350)
             else:
                 st.download_button(
                     label=f"📄 Unduh Dokumen ({nama_file})",
-                    data=item['file_data'],
+                    data=file_bytes,
                     file_name=nama_file,
-                    mime="application/pdf",
                     key=f"dl_hist_{item['id']}"
                 )
 else:
