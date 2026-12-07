@@ -9,11 +9,5 @@ __pycache__/
 venv/
 .env
 last_backup.txt
-uploads/111_P2DK_XII.2026/1_Surat_Tanggapan_SP2DK.pdf
-uploads/111_P2DK_XII.2026/4_Surat_Kuasa_Khusus.pdf
-uploads/SP2DK_141_KPP.900_2026/1_Surat_Tanggapan_SP2DK.pdf
-uploads/SP2DK_141_KPP.900_2026/4_Surat_Kuasa_Khusus.pdf
-uploads/113_SP2DK/1_Surat_Tanggapan_SP2DK.pdf
-uploads/123_SP2DK/1_Surat_Tanggapan_SP2DK.pdf
-uploads/123_SP2DK/4_Surat_Kuasa_Khusus.pdf
+uploads/
 .streamlit/secrets.toml
