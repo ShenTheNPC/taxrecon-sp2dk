@@ -3,6 +3,7 @@ import os
 import shutil
 import database as db
 from ui_style import terapkan_desain_web, tampilkan_header_web
+import json
 
 db.init_db()
 
@@ -87,16 +88,21 @@ with st.form("form_histori_ar", clear_on_submit=True):
         tindak_lanjut = st.text_input("Tindak Lanjut / Next Action", placeholder="Contoh: Kirim rekap PPN Masa Jan-Mar sebelum Jumat")
     
     catatan_diskusi = st.text_area("Hasil Diskusi", placeholder="Tuliskan poin-poin pembahasan dengan AR...")
-    dokumen = st.file_uploader("Lampiran Dokumen (Opsional)", type=["pdf", "docx", "xlsx", "jpg", "png"])
+    dokumen = st.file_uploader("Lampiran Dokumen (Opsional)", type=["pdf", "docx", "xlsx", "jpg", "png"], accept_multiple_files=True, label_visibility="collapsed")
     
     if st.form_submit_button("💾 Simpan Catatan Diskusi"):
         if catatan_diskusi.strip():
-            nama_file = dokumen.name if dokumen else None
-            file_data = dokumen.read() if dokumen else None
+            daftar_nama = []
+            daftar_bytes = []
+
+            if dokumen:
+                for doc in dokumen:
+                    daftar_nama.append(doc.name)
+                    daftar_bytes.append(doc.read())
 
             db.tambah_histori_diskusi(
             no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut,
-            nama_file, file_data, user_id=st.session_state.get("user_id", "umum")
+            daftar_nama, daftar_bytes, user_id=st.session_state.get("user_id", "umum")
             )
         else:
             st.warning("Hasil diskusi gagal disimpan.")
@@ -111,17 +117,26 @@ if riwayat:
             if item['tindak_lanjut']:
                 st.info(f"**Next Action:** {item['tindak_lanjut']}")
         if item.get("file_path") and item.get("nama_file"):
-            nama_file = item["nama_file"]
-            file_bytes = db.unduh_file_histori(item["file_path"])
-            if nama_file.lower().endswith((".png", ".jpg", ".jpeg")):
-                st.image(file_bytes, caption=f"📷 {nama_file}", width=350)
-            else:
-                st.download_button(
-                    label=f"📄 Unduh Dokumen ({nama_file})",
-                    data=file_bytes,
-                    file_name=nama_file,
-                    key=f"dl_hist_{item['id']}"
-                )
+            try:
+                list_nama = json.loads(item["nama_file"])
+                list_path = json.loads(item["file_path"])
+            except json.JSONDecodeError:
+                list_nama = [item["nama_file"]]
+                list_path = [item["file_path"]]
+            for idx, (nama_file, file_path) in enumerate(zip(list_nama, list_path)):
+                try:
+                    file_bytes = db.unduh_file_histori(file_path)
+                    if nama_file.lower().endswith((".png", ".jpg", ".jpeg")):
+                        st.image(file_bytes, caption=f"📷 {nama_file}", width=350)
+                    else:
+                        st.download_button(
+                            label=f"📄 Unduh Dokumen ({nama_file})",
+                            data=file_bytes,
+                            file_name=nama_file,
+                            key=f"dl_hist_{item['id']}_{idx}"
+                        )
+                except Exception:
+                    st.warning(f"⚠️ File tidak ditemukan di server: {nama_file}")
 else:
     st.caption("Belum ada catatan diskusi untuk berkas SP2DK ini.")
 

@@ -1,8 +1,16 @@
 import hashlib
-import mimetypes
-from datetime import datetime
 import streamlit as st
 from supabase import create_client, Client
+import json
+import time 
+
+def baca_daftar_file(teks_db):
+    if not teks_db:
+        return []
+    try:
+        return json.loads(teks_db)
+    except json.JSONDecodeError:
+        return [teks_db]  # Data tunggal lama otomatis diubah menjadi list
 
 BUCKET_NAME = "doksli-sp2dk"
 
@@ -138,22 +146,20 @@ def tandai_selesai(no_sp2dk):
 
 
 def tambah_histori_diskusi(
-    no_sp2dk, tanggal_diskusi, catatan, tindak_lanjut, nama_file=None, file_data=None, user_id="umum"
+    no_sp2dk, tanggal_diskusi, catatan, tindak_lanjut, daftar_nama=None, daftar_bytes=None, user_id="umum"
 ):
     supabase = get_supabase()
-    file_path = None
+    daftar_path = [] 
 
-    if nama_file and file_data:
-        safe_sp2dk = str(no_sp2dk).replace("/", "_")
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        file_path = f"user_{user_id}/{safe_sp2dk}/{timestamp}_{nama_file}"
-        mime_type = mimetypes.guess_type(nama_file)[0] or "application/octet-stream"
+    if daftar_nama and daftar_bytes:
+        for nama_file, file_bytes in zip(daftar_nama, daftar_bytes):
+            timestamp = int(time.time())
+            file_path = f"{no_sp2dk}/{timestamp}_{nama_file}"
+            supabase.storage.from_(BUCKET_NAME).upload(file_path, file_bytes)
+            daftar_path.append(file_path)
 
-        supabase.storage.from_(BUCKET_NAME).upload(
-            path=file_path,
-            file=file_data,
-            file_options={"content-type": mime_type},
-        )
+    nama_file = json.dumps(daftar_nama) if daftar_nama else None
+    file_path = json.dumps(daftar_path) if daftar_path else None
 
     supabase.table("histori_diskusi").insert({
         "no_sp2dk": no_sp2dk,
