@@ -35,12 +35,12 @@ for row in daftar_sp2dk:
  # --- 1. KARTU RINGKASAN (METRICS) ---
 total_kasus = len(daftar_sp2dk)
 total_selesai = len(kasus_selesai)
-# Hitung yang sisa harinya <= 3 dari kasus_aktif
-total_mendesak = sum(1 for r in kasus_aktif if r.get("sisa_hari", 99) <= 3)
+# Hitung yang sisa harinya <= 30 dari kasus_aktif
+total_mendesak = sum(1 for r in kasus_aktif if r.get("sisa_hari", 99) <= 30)
 
 col_m1, col_m2, col_m3 = st.columns(3)
 col_m1.metric("📁 Total Kasus SP2DK", f"{total_kasus} Berkas")
-col_m2.metric("🚨 Mendesak (≤ 3 Hari)", f"{total_mendesak} Kasus")
+col_m2.metric("🚨 Mendesak (≤ 30 Hari)", f"{total_mendesak} Kasus")
 col_m3.metric("✅ Kasus Selesai", f"{total_selesai} Kasus")
 
 st.divider()
@@ -74,7 +74,7 @@ def tampilkan_daftar_kartu(daftar_data):
             if "Selesai" not in str(status_teks):
                 if sisa_hari < 0:
                     st.error(f"⏰ Terlambat: {-sisa_hari} hari")
-                elif sisa_hari <= 3:
+                elif sisa_hari <= 30:
                     st.warning(f"Sisa waktu: {sisa_hari} hari")
                 else:
                     st.success(f"Sisa waktu: {sisa_hari} hari")

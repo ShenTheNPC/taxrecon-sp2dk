@@ -70,7 +70,7 @@ if data_mentah:
     hari_ini = datetime.now().date()
     for _, row in enumerate(df_aktif):
         tgl_jt = datetime.strptime(str(row["tgl_jatuh_tempo"]), "%Y-%m-%d").date()
-        if (tgl_jt - hari_ini).days <= 7:
+        if (tgl_jt - hari_ini).days <= 30:
             segera_tempo += 1
 
 col_kiri, col_kanan = st.columns([1, 2.3], gap="large")
@@ -78,7 +78,7 @@ col_kiri, col_kanan = st.columns([1, 2.3], gap="large")
 with col_kiri:
     st.markdown("### 📊 Ringkasan Status SP2DK")
     st.metric("📂 Kasus Aktif", f"{total_aktif} Berkas")
-    st.metric("⚠️ Jatuh Tempo ≤ 7 Hari", f"{segera_tempo} Berkas")
+    st.metric("⚠️ Jatuh Tempo (≤ 30 Hari)", f"{segera_tempo} Berkas")
     st.metric("✅ Arsip Selesai", f"{total_selesai} Berkas")
 
 
