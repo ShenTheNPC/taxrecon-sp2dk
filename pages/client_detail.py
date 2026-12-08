@@ -101,8 +101,7 @@ with st.form("form_histori_ar", clear_on_submit=True):
                     daftar_bytes.append(doc.read())
 
             db.tambah_histori_diskusi(
-            no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut,
-            daftar_nama, daftar_bytes, user_id=st.session_state.get("user_id", "umum")
+            no_sp2dk, tanggal_diskusi, catatan_diskusi, tindak_lanjut, daftar_nama, daftar_bytes, user_id=st.session_state.get("user_id", "umum")
             )
         else:
             st.warning("Hasil diskusi gagal disimpan.")
