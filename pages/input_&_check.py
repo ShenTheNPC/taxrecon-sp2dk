@@ -24,6 +24,7 @@ with col1:
     no_sp2dk = st.text_input("Nomor SP2DK *", placeholder="Masukkan Nomor SP2DK (Contoh: 123/SP2DK/2024)")
     nama_klien = st.text_input("Nama Klien", placeholder="Nama Wajib Pajak/Klien")
     tgl_terbit = st.date_input("Tanggal Terbit SP2DK", datetime.date.today())
+    tahun_pajak = st.text_input("Tahun Pajak", placeholder="Contoh: 2024")
 
 with col2:
     jenis_pajak = st.multiselect("Jenis Pajak", ["PPh Badan", "PPh Orang Pribadi", "PPN", "PPh Pasal 21", "PPh Pasal 23", "PPh Pasal 25", "PPh Pasal 4(2)", "Lainnya"])
@@ -38,7 +39,7 @@ with c1:
     f_tanggapan = st.file_uploader("1. Surat Tanggapan SP2DK (PDF)", type=["pdf"])
 
 with c2:
-    f_kuasa = st.file_uploader("4. Surat Kuasa Khusus (PDF)", type=["pdf"])
+    f_kuasa = st.file_uploader("2. Surat Kuasa Khusus (PDF)", type=["pdf"])
 
 uploaded_files = {
     "tanggapan": f_tanggapan,
@@ -73,7 +74,8 @@ if st.button("💾 Simpan Data SP2DK", type="primary"):
             "hasil_diskusi": "Belum Pembahasan",
             "folder_klien": klien_dir,
             "catatan_pembahasan": "",
-            "nama_klien": nama_klien.strip()
+            "nama_klien": nama_klien.strip(),
+            "tahun_pajak": tahun_pajak.strip()
         }
 
         # Cek apakah Nomor SP2DK sudah ada di SQLite

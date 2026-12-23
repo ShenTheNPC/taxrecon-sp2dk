@@ -57,6 +57,7 @@ def simpan_sp2dk(user_id, data):
         "folder_klien": data["folder_klien"],
         "catatan_pembahasan": data.get("catatan_pembahasan", ""),
         "nama_klien": data.get("nama_klien", ""),
+        "tahun_pajak": data.get("tahun_pajak", ""),
     }
     get_supabase().table("sp2dk").insert(payload).execute()
 
@@ -212,3 +213,47 @@ def login_user(username, password):
     if res.data:
         return (res.data[0]["id"], res.data[0]["username"])
     return None
+
+def update_sp2dk(no_sp2dk, user_id, data_baru):
+    return (
+        get_supabase()
+        .table("sp2dk")
+        .update(data_baru)
+        .eq("no_sp2dk", no_sp2dk)
+        .eq("user_id", user_id)
+        .execute()
+    )
+
+def ekspor_data_user(user_id):
+    res_sp2dk = get_supabase().table("sp2dk").select("*").eq("user_id", user_id).execute()
+    data_sp2dk = res_sp2dk.data or []
+    
+    list_no_sp2dk = [item["no_sp2dk"] for item in data_sp2dk if "no_sp2dk" in item]
+    
+    data_histori = []
+    if list_no_sp2dk:
+        res_histori = get_supabase().table("histori_diskusi").select("*").in_("no_sp2dk", list_no_sp2dk).execute()
+        data_histori = res_histori.data or []
+        
+    backup_dict = {
+        "sp2dk": data_sp2dk,
+        "histori_diskusi": data_histori
+    }
+    
+    return json.dumps(backup_dict, indent=2, default=str)
+
+def restore_data_user(user_id, json_string):
+    data = json.loads(json_string)
+    data_sp2dk = data.get("sp2dk", [])
+    data_histori = data.get("histori_diskusi", [])
+    
+    for item in data_sp2dk:
+        item["user_id"] = user_id
+        
+    if data_sp2dk:
+        get_supabase().table("sp2dk").upsert(data_sp2dk).execute()
+        
+    if data_histori:
+        get_supabase().table("histori_diskusi").upsert(data_histori).execute()
+        
+    return True

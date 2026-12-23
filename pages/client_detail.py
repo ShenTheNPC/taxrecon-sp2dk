@@ -52,6 +52,7 @@ with col_info:
     st.write(f"**Jenis Pajak:** {data['jenis_pajak']}")
     st.write(f"**Tanggal Terbit:** {data['tgl_terbit']}")
     st.write(f"**Tanggal Diterima:** {data['tgl_diterima']}")
+    st.write(f"**Tahun Pajak:** {data.get('tahun_pajak', 'N/A')}")
     st.write(f"**Jatuh Tempo:** {data['tgl_jatuh_tempo']}")
     st.write(f"**Kelengkapan:** {data['persentase_kelengkapan']}% ({data['status_berkas']})")
 
@@ -76,6 +77,42 @@ with col_berkas:
         st.error("Folder berkas tidak ditemukan.")
 
 st.divider()
+
+# Mengubah "PPh 21, PPN" menjadi ["PPh 21", "PPN"]
+pajak_lama_raw = data.get("jenis_pajak", "")
+pajak_lama_list = [p.strip() for p in pajak_lama_raw.split(",") if p.strip()]
+opsi_pajak = ["PPh Badan", "PPh Orang Pribadi", "PPN", "PPh Pasal 21", "PPh Pasal 23", "PPh Pasal 25", "PPh Pasal 4(2)", "Lainnya"]
+
+if "mode_edit" not in st.session_state:
+    st.session_state["mode_edit"] = False
+
+if not st.session_state["mode_edit"]:
+    
+    if st.button("✏️ Edit Data"):
+        st.session_state["mode_edit"] = True
+        st.rerun()
+else:
+    # --- MODE EDIT ---
+    st.text_input("No. SP2DK", value=data.get("no_sp2dk", ""), disabled=True)
+    edit_klien = st.text_input("Nama Klien", value=data.get("nama_klien", ""))
+    edit_tahun = st.text_input("Tahun Pajak", value=str(data.get("tahun_pajak") or ""))
+    edit_kpp = st.text_input("KPP Penerbit", value=data.get("kpp_penerbit", ""))
+    edit_jenis = st.multiselect("Jenis Pajak", options=opsi_pajak, default=[p for p in pajak_lama_list if p in opsi_pajak])
+    edit_tgl_terbit = st.date_input("Tanggal Terbit", value=data.get("tgl_terbit"))
+    edit_tgl_diterima = st.date_input("Tanggal Diterima", value=data.get("tgl_diterima"))
+    
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("💾 Simpan"):
+            data_baru = {"nama_klien": edit_klien, "tahun_pajak": edit_tahun, "kpp_penerbit": edit_kpp, "jenis_pajak": edit_jenis, "tgl_terbit": edit_tgl_terbit, "tgl_diterima": edit_tgl_diterima}
+            db.update_sp2dk(data["no_sp2dk"], st.session_state["user_id"], data_baru)
+            st.session_state["mode_edit"] = False
+            st.rerun()
+    with col2:
+        if st.button("❌ Batal"):
+            st.session_state["mode_edit"] = False
+            st.rerun()
+
 
 st.subheader("Histori Diskusi & Catatan Pembahasan dengan AR")
 
