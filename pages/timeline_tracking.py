@@ -36,7 +36,7 @@ for row in daftar_sp2dk:
 total_kasus = len(daftar_sp2dk)
 total_selesai = len(kasus_selesai)
 # Hitung yang sisa harinya <= 30 dari kasus_aktif
-total_mendesak = sum(1 for r in kasus_aktif if r.get("sisa_hari", 99) <= 30)
+total_mendesak = sum(1 for r in kasus_aktif if r.get("sisa_hari", 97) <= 30)
 
 col_m1, col_m2, col_m3 = st.columns(3)
 col_m1.metric("📁 Total Kasus SP2DK", f"{total_kasus} Berkas")
